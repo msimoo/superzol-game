@@ -17,39 +17,49 @@ func _run():
 	DisplayServer.window_set_size(Vector2i(1440, 648))
 	var main_scene = load("res://Main.tscn").instantiate()
 	root.add_child(main_scene)
+	await _wait_frames(8)
+
+	# 1. Shop Live Preview of Full Sideri + Taqiyah + Red Markoub Outfit!
+	main_scene.owned_skins["sideri"] = true
+	main_scene.equipped_skin = "sideri"
+	main_scene.shop_tab = "skins"
+	main_scene.show_title()
+	await _wait_frames(4)
+	main_scene.show_shop()
 	await _wait_frames(6)
-	main_scene.show_dlc()
+	await _snap("D:/Projects/superzol/v7-outfits-sideri.png")
 
-	# Wait up to 8 seconds for live GitHub catalog fetch
-	var t := 0.0
-	while main_scene.updater.remote_stages.is_empty() and t < 8.0:
-		await create_timer(0.25).timeout
-		t += 0.25
-
-	print("CATALOG_NEWS=", main_scene.updater.news_text)
-	print("REMOTE_STAGES_COUNT=", main_scene.updater.remote_stages.size())
-	main_scene.show_dlc()
+	# 2. Title Screen wearing Full Eid & Jirtig Outfit!
+	main_scene.owned_skins["eid"] = true
+	main_scene.equipped_skin = "eid"
+	main_scene.show_title()
 	await _wait_frames(6)
-	await _snap("D:/Projects/superzol/v6-dlc-live.png")
+	await _snap("D:/Projects/superzol/v7-title-eid.png")
 
-	# Test live download of Port Sudan stage + music + 2 kill SFX!
-	var avail: Array = main_scene.updater.get_available_new_stages()
-	if not avail.is_empty():
-		var dl_done := [false]
-		var dl_ok := [false]
-		main_scene.updater.stage_downloaded.connect(func(_sid, ok, msg):
-			print("DLC_DOWNLOAD_RESULT=", ok, " MSG=", msg)
-			dl_ok[0] = ok
-			dl_done[0] = true
-		)
-		main_scene.updater.download_stage(avail[0])
-		var wt := 0.0
-		while not dl_done[0] and wt < 15.0:
-			await create_timer(0.25).timeout
-			wt += 0.25
-		print("MUSIC_TRACKS=", main_scene.audio.get_music_names())
-		print("DLC_KILL_COUNT=", main_scene.audio.dlc_kill_players.size())
-		print("TOTAL_STAGES_NOW=", main_scene.stages.size())
+	# 3. Stage 2 Omdurman: Beja Warrior Outfit climbing the Physics Rope!
+	main_scene.owned_skins["beja"] = true
+	main_scene.equipped_skin = "beja"
+	main_scene.start_stage(1)
+	await _wait_frames(8)
+	var st = main_scene.active_stage
+	if st.ropes.size() > 0:
+		st.hero.grab_rope(st.ropes[0])
+		st.ropes[0].angle = 0.22
+	await _wait_frames(8)
+	await _snap("D:/Projects/superzol/v7-rope-omdurman.png")
 
-	print("VERIFY_DLC_LIVE_OK")
+	# 4. Stage 3 Meroe: Quicksand + Rolling Boulder + 3D-Shaded Scorpion!
+	main_scene.equipped_skin = "sideri"
+	main_scene.start_stage(2)
+	await _wait_frames(8)
+	main_scene.active_stage.hero.position.x = 760.0
+	await _wait_frames(10)
+	await _snap("D:/Projects/superzol/v7-meroe-obstacles.png")
+
+	# 5. Organized Leave Stage Confirmation Modal
+	main_scene._show_leave_stage_dialog()
+	await _wait_frames(6)
+	await _snap("D:/Projects/superzol/v7-leave-modal.png")
+
+	print("VERIFY_V7_OK")
 	quit(0)

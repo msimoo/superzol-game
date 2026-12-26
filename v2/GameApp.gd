@@ -22,11 +22,10 @@ const SHOP_ITEMS = [
 ]
 
 const SKINS_LIST = [
-	{"id": "classic", "name": "الجلابية البيضاء الكلاسيكية", "desc": "الهوية الأصلية المحبوبة لسوبر زول", "cost": 0, "swatch": Color("fff4dc")},
-	{"id": "eid_gold", "name": "جلابية العيد الذهبية ✨", "desc": "جلابية وعمامة بلون ذهبي احتفالي مميز", "cost": 35, "swatch": Color("f5b938")},
-	{"id": "nubian_blue", "name": "زيّ الفارس النوبي 💙", "desc": "جلابية وعمامة زرقاء ملكية مستوحاة من النيل", "cost": 50, "swatch": Color("2f86e6")},
-	{"id": "nile_green", "name": "زيّ النيل الأخضر 💚", "desc": "إطلالة زمردية خضراء بطابع سوداني أصيل", "cost": 65, "swatch": Color("27b86a")},
-	{"id": "royal_crimson", "name": "الزيّ العنابي الملكي ❤️", "desc": "إطلالة ملوك مروي باللون العنابي الفخم", "cost": 80, "swatch": Color("c9324b")}
+	{"id": "classic", "name": "الجلابية والعمامة الكلاسيكية", "desc": "الهوية الأصلية المحبوبة لسوبر زول", "cost": 0, "swatch": Color("fff4dc")},
+	{"id": "sideri", "name": "السديري والطاقية والمركوب 🇸🇩", "desc": "زي سوداني شعبي كامل: سديري مطرّز، طاقية، ومركوب أحمر", "cost": 35, "swatch": Color("7d4827")},
+	{"id": "beja", "name": "زيّ الفارس البجاوي النوبي ⚔️", "desc": "عمامة بجاوية، درع كتف جلدي، وسيف كسكارا تراثي", "cost": 55, "swatch": Color("b8833e")},
+	{"id": "eid", "name": "زيّ العيد والجرتق الاحتفالي ✨", "desc": "جلابية مطرّزة بالذهب مع شال الجرتق الأحمر والذهبي", "cost": 75, "swatch": Color("c92c3e")}
 ]
 
 const ACHIEVEMENTS_LIST = [
@@ -124,6 +123,7 @@ func _ready():
 	add_child(updater)
 	updater.catalog_updated.connect(_on_catalog_updated)
 	updater.stage_downloaded.connect(_on_stage_downloaded)
+	updater.global_audio_ready.connect(func(): audio.reload_dlc_audio())
 
 	_load_save()
 	_rebuild_stage_list()
@@ -355,7 +355,7 @@ func show_title():
 	# Authentic Super Zol & White Dove positioned responsively on left half
 	var hero_x := maxf(38.0, vw * 0.08)
 	var atlas := AtlasTexture.new()
-	atlas.atlas = HERO_TEX
+	atlas.atlas = Hero2D.get_outfit_texture(equipped_skin)
 	atlas.region = Rect2(256, 256, 256, 256)
 	title_hero_rect = TextureRect.new()
 	title_hero_rect.texture = atlas
@@ -363,7 +363,7 @@ func show_title():
 	title_hero_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	title_hero_rect.position = Vector2(hero_x, vh * 0.22)
 	title_hero_rect.size = Vector2(390, 390)
-	title_hero_rect.material = Hero2D.make_skin_material(equipped_skin)
+	title_hero_rect.material = Hero2D.make_volumetric_material()
 	title_hero_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root.add_child(title_hero_rect)
 
@@ -656,7 +656,7 @@ func show_shop():
 		_panel(prev_box, Color("112233"), 22, Palette.GOLD, 2)
 		_label("معاينة الزي", Rect2(prev_box.position.x, prev_box.position.y + 14, prev_box.size.x, 30), 18, Palette.GOLD)
 		var prev_atlas := AtlasTexture.new()
-		prev_atlas.atlas = HERO_TEX
+		prev_atlas.atlas = Hero2D.get_outfit_texture(equipped_skin)
 		prev_atlas.region = Rect2(0, 0, 256, 256)
 		var prev_rect := TextureRect.new()
 		prev_rect.texture = prev_atlas
@@ -664,7 +664,7 @@ func show_shop():
 		prev_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		prev_rect.position = prev_box.position + Vector2(8, 56)
 		prev_rect.size = Vector2(194, 280)
-		prev_rect.material = Hero2D.make_skin_material(equipped_skin)
+		prev_rect.material = Hero2D.make_volumetric_material()
 		prev_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ui_root.add_child(prev_rect)
 		var cur_skin_name := "الكلاسيكية"
@@ -811,6 +811,21 @@ func show_about():
 	_button("📞  0127941569", Rect2(dev_r.position.x + 28, dev_r.position.y + 198, col_w - 56, 56), func(): OS.shell_open("tel:0127941569"), false, 20)
 
 	_add_toast_overlay()
+
+func _show_leave_stage_dialog():
+	var vw := _vw()
+	var vh := _vh()
+	_clear_ui()
+	_panel(Rect2(0, 0, vw, vh), Color(0.03, 0.05, 0.1, 0.76), 0, Color.TRANSPARENT, 0)
+	var mw := 520.0
+	var mh := 270.0
+	var mx := (vw - mw) * 0.5
+	var my := (vh - mh) * 0.5
+	_panel(Rect2(mx, my, mw, mh), Color(Palette.INK, 0.98), 28, Palette.GOLD, 3)
+	_label("هل تريد الخروج من المرحلة؟", Rect2(mx + 20, my + 42, mw - 40, 52), 29, Palette.GOLD)
+	_label("يمكنك العودة للخريطة أو متابعة اللعب الآن", Rect2(mx + 20, my + 98, mw - 40, 34), 17, Palette.CREAM)
+	_button("نعم، الخروج للخريطة", Rect2(mx + 36, my + 166, 210, 58), show_stages, false, 19, Palette.CRIMSON)
+	_button("لا، متابعة اللعب", Rect2(mx + mw - 246, my + 166, 210, 58), _resume_game, true, 19)
 
 func _show_exit_dialog():
 	if exit_modal_open:
@@ -1116,20 +1131,20 @@ func _show_overlay(kind: String, stats: Dictionary):
 	var bw := mw - 160.0
 	var y0 := 260.0 if kind == "won" else 236.0
 	if kind == "paused":
-		_button("متابعة اللعب", Rect2(bx, y0, bw, 58), _resume_game, true, 22)
-		_button("التحكم: %s" % ("عصا التحكم" if use_joystick else "أسهم كبيرة"), Rect2(bx, y0 + 70, bw, 52), func():
+		_button("متابعة اللعب ▶", Rect2(bx, y0, bw, 54), _resume_game, true, 21)
+		_button("التحكم: %s" % ("عصا التحكم" if use_joystick else "أسهم كبيرة"), Rect2(bx, y0 + 64, bw, 48), func():
 			use_joystick = not use_joystick
 			_save()
 			_show_overlay("paused", {})
-		, false, 19)
-		_button("خريطة السودان", Rect2(bx, y0 + 134, bw, 52), show_stages, false, 19)
-		_button("إعادة المرحلة", Rect2(bx, y0 + 198, bw, 50), func():
+		, false, 18)
+		_button("إعادة المرحلة ↻", Rect2(bx, y0 + 122, bw, 48), func():
 			if screen == "paused_endless":
 				start_endless()
 			else:
 				start_stage(current_stage_idx, false)
-		, false, 19)
-		_button("الرئيسية", Rect2(bx, y0 + 260, bw, 48), show_title, false, 18, Color("133042"))
+		, false, 18)
+		_button("الخروج من المرحلة", Rect2(bx, y0 + 180, bw, 48), _show_leave_stage_dialog, false, 18, Color("29435c"))
+		_button("إغلاق اللعبة ✕", Rect2(bx, y0 + 238, bw, 46), _show_exit_dialog, false, 17, Palette.CRIMSON)
 	else:
 		if kind == "lost":
 			_button("إعادة من نقطة الحفظ", Rect2(bx, y0, bw, 62), func(): start_stage(current_stage_idx, true), true, 22)

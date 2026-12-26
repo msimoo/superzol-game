@@ -51,6 +51,9 @@ const SUDAN_HYPE = ["يا سلام عليك يا زول!", "أبشر بالخي�
 
 var ground_segments := []
 var platforms := []
+var ropes := []
+var boulders := []
+var crates := []
 var checkpoints := []
 var coins := []
 var loot_coins := []
@@ -129,6 +132,8 @@ func build(p_spec: Dictionary, p_audio, p_font: Font, p_checkpoint := Vector2.ZE
 	spawn_pos = p_checkpoint if p_checkpoint != Vector2.ZERO else Vector2(180.0, GROUND_Y)
 	active_checkpoint = spawn_pos
 	hero.reset_at(spawn_pos)
+	var l_cfg := _stage_light_config()
+	hero.set_lighting(l_cfg[0], l_cfg[1], l_cfg[2])
 	hero.attacked.connect(_on_hero_attacked)
 	hero.super_triggered.connect(_on_super_triggered)
 	hero.died.connect(_on_hero_died)
@@ -152,6 +157,7 @@ func build(p_spec: Dictionary, p_audio, p_font: Font, p_checkpoint := Vector2.ZE
 		var foe := Enemy2D.new()
 		add_child(foe)
 		foe.setup(e.kind, Vector2(ex, ey), float(e.range) * TILE, int(e.get("hp", -1)), self)
+		foe.set_lighting(l_cfg[0], l_cfg[1], l_cfg[2])
 		enemies.append(foe)
 		if foe.is_boss:
 			boss_node = foe
@@ -183,14 +189,42 @@ func _add_ground_segment(x0: float, x1: float):
 	body.add_child(col)
 	ground_segments.append(Rect2(x0, GROUND_Y, w, h))
 
+func _stage_light_config() -> Array:
+	match str(spec.get("weather", "sunny")):
+		"sunset", "dusk": return [Vector2(-0.78, -0.55), Color("ffcf8a"), Color("3a1f36")]
+		"storm": return [Vector2(-0.35, -0.92), Color("b8d4ff"), Color("182236")]
+		"night", "lantern_night": return [Vector2(0.45, -0.82), Color("ffda85"), Color("141b33")]
+		_: return [Vector2(-0.55, -0.82), Color("fff6de"), Color("2a2b42")]
+
 func _add_platform_obj(p: Dictionary):
 	var kind: String = p.kind
 	var px := float(p.x) * TILE
 	var py := GROUND_Y - float(p.y) * TILE
 	var pw := float(p.get("w", 3.0)) * TILE
-	var entry := {"kind": kind, "base_pos": Vector2(px, py), "pos": Vector2(px, py), "size": Vector2(pw, 30.0), "timer": -1.0, "active": true, "body": null, "range": float(p.get("range", 2.0)) * TILE, "speed": float(p.get("speed", 1.8)), "dir": float(p.get("dir", 1.0)), "angle": 0.0, "spring_bounce": 0.0}
 
-	if kind in ["ledge", "raft", "break"]:
+	if kind == "rope":
+		var length := float(p.get("len", 4.6)) * TILE
+		ropes.append({"top": Vector2(px, py - length), "length": length, "angle": 0.0, "swing_vel": 0.0})
+		return
+	if kind == "boulder":
+		boulders.append({"origin_x": px, "pos": Vector2(px, GROUND_Y - 28.0), "range": float(p.get("range", 7.0)) * TILE, "speed": float(p.get("speed", 210.0)), "dir": -1.0, "rot": 0.0})
+		return
+	if kind == "crate":
+		var body := StaticBody2D.new()
+		body.collision_layer = 1
+		body.position = Vector2(px, py - 24.0)
+		add_child(body)
+		var col := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(48.0, 48.0)
+		col.shape = rect
+		body.add_child(col)
+		crates.append({"pos": Vector2(px, py - 24.0), "broken": false, "body": body})
+		return
+
+	var entry := {"kind": kind, "base_pos": Vector2(px, py), "pos": Vector2(px, py), "size": Vector2(pw, 30.0), "timer": -1.0, "active": true, "body": null, "range": float(p.get("range", 2.0)) * TILE, "speed": float(p.get("speed", 1.8)), "dir": float(p.get("dir", 1.0)), "angle": 0.0, "spring_bounce": 0.0, "sag": 0.0}
+
+	if kind in ["ledge", "raft", "break", "bridge"]:
 		var body: PhysicsBody2D = AnimatableBody2D.new() if kind == "raft" else StaticBody2D.new()
 		body.collision_layer = 1
 		body.position = Vector2(px, py)
@@ -199,7 +233,7 @@ func _add_platform_obj(p: Dictionary):
 		var rect := RectangleShape2D.new()
 		rect.size = Vector2(pw, 28.0)
 		col.shape = rect
-		col.one_way_collision = (kind == "ledge")
+		col.one_way_collision = (kind in ["ledge", "bridge"])
 		body.add_child(col)
 		entry.body = body
 	platforms.append(entry)
@@ -295,6 +329,18 @@ func _on_hero_attacked(hitbox: Rect2, heavy: bool, dir: int, bonus_dmg: int):
 				spawn_popup(ch.pos + Vector2(0, -68), "كنز سوداني! +8 ذهب وقلب ❤️", Palette.GOLD)
 				for k in 8:
 					loot_coins.append({"pos": ch.pos + Vector2(0, -28), "vel": Vector2(randf_range(-210, 210), randf_range(-460, -260)), "life": 10.0})
+	for cr in crates:
+		if not cr.broken:
+			var r := Rect2(cr.pos.x - 28, cr.pos.y - 28, 56, 56)
+			if hitbox.intersects(r):
+				cr.broken = true
+				if is_instance_valid(cr.body):
+					cr.body.queue_free()
+				play_sfx("clang")
+				add_shake(5.5)
+				spawn_burst(cr.pos, Color("b87333"), 16)
+				for k in 3:
+					loot_coins.append({"pos": cr.pos, "vel": Vector2(randf_range(-160, 160), randf_range(-380, -200)), "life": 8.0})
 	for i in range(arrows.size() - 1, -1, -1):
 		if hitbox.has_point(arrows[i].pos):
 			play_sfx("clang")
@@ -368,11 +414,27 @@ func _physics_process(dt: float):
 			combo_count = 0
 
 	hero.wind_push = 0.0
+	hero.in_quicksand = false
 	for p in platforms:
 		match p.kind:
 			"raft":
 				p.pos.x = p.base_pos.x + sin(elapsed * p.speed) * p.range
 				p.body.position = p.pos
+			"bridge":
+				var on_br: bool = hero.is_on_floor() and absf(hero.global_position.x - float(p.pos.x)) < float(p.size.x) * 0.52 and absf(hero.global_position.y - (float(p.pos.y) - 14.0)) < 18.0
+				p.sag = lerpf(float(p.sag), 16.0 if on_br else 0.0, minf(1.0, dt * 8.0))
+			"quicksand":
+				if absf(hero.global_position.x - p.pos.x) < p.size.x * 0.5 and absf(hero.global_position.y - GROUND_Y) < 42.0:
+					hero.in_quicksand = true
+					if fmod(elapsed, 0.25) < dt:
+						spawn_dust(hero.global_position, 2)
+			"geyser":
+				var jet_active := fmod(elapsed + float(p.base_pos.x) * 0.005, 3.2) < 1.5
+				p.active = jet_active
+				if jet_active and absf(hero.global_position.x - p.pos.x) < 38.0 and hero.global_position.y <= p.pos.y + 10.0 and hero.global_position.y >= p.pos.y - 260.0:
+					hero.velocity.y = minf(hero.velocity.y, -780.0)
+					if fmod(elapsed, 0.12) < dt:
+						spawn_burst(Vector2(p.pos.x, p.pos.y - 40.0), Color("7de6ff"), 4)
 			"break":
 				if p.timer < 0.0 and p.active:
 					if hero.is_on_floor() and absf(hero.global_position.x - p.pos.x) < p.size.x * 0.52 and absf(hero.global_position.y - (p.pos.y - 14.0)) < 16.0:
@@ -407,6 +469,29 @@ func _physics_process(dt: float):
 			"wind":
 				if absf(hero.global_position.x - p.pos.x) < p.size.x * 0.5:
 					hero.wind_push += p.dir * 165.0
+
+	var want_grab := Input.is_action_pressed("ui_up") or Input.is_key_pressed(KEY_W) or hero.joy_axis_y < -0.35 or (not hero.is_on_floor())
+	for r in ropes:
+		var ang: float = r.angle
+		var vel: float = r.swing_vel
+		vel += (-5.2 * sin(ang) - 1.4 * vel) * dt
+		ang = clampf(ang + vel * dt, -0.75, 0.75)
+		r.angle = ang
+		r.swing_vel = vel
+		if want_grab and hero.on_rope.is_empty() and hero.rope_detach_cd <= 0.0 and not hero.dead:
+			var top: Vector2 = r.top
+			var length: float = r.length
+			var mid_x := top.x + sin(ang) * (length * 0.5)
+			if absf(hero.global_position.x - mid_x) < 38.0 and hero.global_position.y - 44.0 >= top.y and hero.global_position.y - 44.0 <= top.y + length + 20.0:
+				hero.grab_rope(r)
+
+	for b in boulders:
+		b.pos.x += float(b.dir) * float(b.speed) * dt
+		b.rot += float(b.dir) * float(b.speed) * dt / 28.0
+		if absf(b.pos.x - float(b.origin_x)) > float(b.range):
+			b.dir = -float(b.dir)
+		if b.pos.distance_to(hero.global_position + Vector2(0, -38.0)) < 46.0:
+			hero.take_damage(float(b.dir), 1)
 
 	for cp in checkpoints:
 		if not cp.lit and hero.global_position.x >= cp.pos.x - 24.0:
@@ -583,6 +668,45 @@ func _draw():
 			continue
 		_draw_platform(p)
 
+	for r in ropes:
+		var top: Vector2 = r.top
+		if top.x < view_left - 80.0 or top.x > view_right + 80.0:
+			continue
+		var length: float = r.length
+		var ang: float = r.angle
+		var tip := top + Vector2(sin(ang) * length, cos(ang) * length)
+		draw_rect(Rect2(top.x - 22, top.y - 10, 44, 12), Color("5e3a1e"))
+		draw_circle(top, 7.0, Palette.GOLD)
+		draw_line(top, tip, Color("6b4322"), 9.0, true)
+		draw_line(top, tip, Color("cfa05a"), 4.5, true)
+		var steps := int(length / 36.0)
+		for k in range(1, steps + 1):
+			var kp := top.lerp(tip, float(k) / float(steps))
+			draw_circle(kp, 6.0, Color("8c5828"))
+			draw_circle(kp, 3.0, Palette.GOLD)
+
+	for b in boulders:
+		var bp: Vector2 = b.pos
+		if bp.x < view_left - 80.0 or bp.x > view_right + 80.0:
+			continue
+		draw_set_transform(Vector2(bp.x, GROUND_Y + 2), 0.0, Vector2(1.0, 0.25))
+		draw_circle(Vector2.ZERO, 30.0, Color(0, 0, 0, 0.35))
+		draw_set_transform(bp, float(b.rot), Vector2.ONE)
+		draw_circle(Vector2.ZERO, 28.0, Color("8c572b"))
+		draw_circle(Vector2(-6, -6), 18.0, Color("c48546"))
+		draw_circle(Vector2(10, 8), 8.0, Color("5c3618"))
+		draw_arc(Vector2.ZERO, 28.0, 0, TAU, 24, Palette.INK, 2.5, true)
+		draw_set_transform(Vector2.ZERO)
+
+	for cr in crates:
+		if cr.broken or cr.pos.x < view_left - 60.0 or cr.pos.x > view_right + 60.0:
+			continue
+		var r := Rect2(cr.pos - Vector2(24, 24), Vector2(48, 48))
+		draw_rect(r, Color("9e612b"))
+		draw_rect(r, Color("4a2810"), false, 3.0)
+		draw_line(r.position, r.position + r.size, Color("5c3618"), 3.0)
+		draw_line(r.position + Vector2(r.size.x, 0), r.position + Vector2(0, r.size.y), Color("5c3618"), 3.0)
+
 	for cp in checkpoints:
 		if cp.pos.x < view_left or cp.pos.x > view_right:
 			continue
@@ -702,6 +826,7 @@ func _draw_ground(seg: Rect2):
 		_draw_diamond(Vector2(dx, seg.position.y + 25), 6.5, acc)
 		dx += 44.0
 
+	draw_rect(Rect2(seg.position.x, seg.position.y - 18, seg.size.x, 20), Color(top_col, 0.16))
 	draw_rect(Rect2(seg.position.x - 2, seg.position.y, seg.size.x + 4, 16), top_col)
 	draw_rect(Rect2(seg.position.x - 2, seg.position.y, seg.size.x + 4, 5), top_hi)
 	draw_line(Vector2(seg.position.x, seg.position.y + 16), Vector2(seg.position.x + seg.size.x, seg.position.y + 16), Color(0, 0, 0, 0.28), 2.0)
@@ -756,6 +881,32 @@ func _draw_platform(p: Dictionary):
 				var wx: float = p.pos.x + (frac - 0.5) * float(p.size.x) * float(p.dir)
 				var wy := GROUND_Y - 40.0 - float(j % 4) * 58.0
 				draw_line(Vector2(wx, wy), Vector2(wx + float(p.dir) * 64.0, wy), Color(Palette.CREAM, 0.45), 3.0, true)
+		"bridge":
+			var sag: float = float(p.sag)
+			var left_p: Vector2 = p.pos - Vector2(p.size.x * 0.5, 0)
+			var right_p: Vector2 = p.pos + Vector2(p.size.x * 0.5, 0)
+			var planks := maxi(4, int(p.size.x / 32.0))
+			for k in planks:
+				var t := (float(k) + 0.5) / float(planks)
+				var py_off := sin(t * PI) * (10.0 + sag)
+				var px_c := lerpf(left_p.x, right_p.x, t)
+				draw_rect(Rect2(px_c - 13, left_p.y + py_off - 6, 26, 14), Color("8c5228"))
+				draw_rect(Rect2(px_c - 13, left_p.y + py_off - 6, 26, 14), Palette.INK, false, 2.0)
+			draw_line(left_p + Vector2(0, -16), Vector2(p.pos.x, p.pos.y + sag - 4), Color("cfa05a"), 3.0)
+			draw_line(Vector2(p.pos.x, p.pos.y + sag - 4), right_p + Vector2(0, -16), Color("cfa05a"), 3.0)
+		"quicksand":
+			var qr := Rect2(p.pos.x - p.size.x * 0.5, GROUND_Y - 6, p.size.x, 34)
+			draw_rect(qr, Color("d49b4b"))
+			for k in 6:
+				var rx := qr.position.x + fposmod(elapsed * 28.0 + k * 42.0, qr.size.x - 24.0)
+				draw_line(Vector2(rx, GROUND_Y + 6 + (k % 2) * 8), Vector2(rx + 22.0, GROUND_Y + 6 + (k % 2) * 8), Color("8a551e"), 3.0)
+		"geyser":
+			draw_circle(Vector2(p.pos.x, GROUND_Y), 24.0, Color("1f7a8c"))
+			if p.active:
+				var jet_h := 240.0 + sin(elapsed * 22.0) * 18.0
+				draw_rect(Rect2(p.pos.x - 18, GROUND_Y - jet_h, 36, jet_h), Color("4fd8eb", 0.72))
+				draw_rect(Rect2(p.pos.x - 8, GROUND_Y - jet_h, 16, jet_h), Color(Palette.CREAM, 0.85))
+				draw_circle(Vector2(p.pos.x, GROUND_Y - jet_h), 24.0, Color("aef6ff", 0.85))
 
 func _draw_checkpoint(cp: Dictionary):
 	var p: Vector2 = cp.pos

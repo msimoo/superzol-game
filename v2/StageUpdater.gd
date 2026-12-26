@@ -9,9 +9,11 @@ const DLC_AUDIO_DIR := "user://dlc_audio"
 
 signal catalog_updated(news: String, remote_stages: Array)
 signal stage_downloaded(stage_id: String, ok: bool, message: String)
+signal global_audio_ready()
 
 var news_text := ""
 var remote_stages: Array = []
+var global_audio_meta: Dictionary = {}
 var downloaded_ids: Dictionary = {}
 var catalog_req: HTTPRequest
 var dl_req: HTTPRequest
@@ -91,6 +93,10 @@ func _on_catalog_completed(result: int, code: int, _headers: PackedStringArray, 
 				var list = parsed.get("stages", [])
 				if list is Array:
 					remote_stages = list
+				var ga = parsed.get("global_audio", {})
+				if ga is Dictionary and not ga.is_empty():
+					global_audio_meta = ga
+					_sync_global_audio()
 				catalog_updated.emit(news_text, remote_stages)
 				return
 	catalog_try += 1
@@ -134,10 +140,36 @@ func download_stage(meta: Dictionary):
 
 	_next_download()
 
+func _sync_global_audio():
+	# Automatically download global win / finish / kill DLC audio if not cached locally!
+	if dl_req.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		return
+	var ga_queue: Array = []
+	var w_url := str(global_audio_meta.get("win_sfx_url", ""))
+	if w_url != "" and not FileAccess.file_exists(DLC_AUDIO_DIR + "/win_global.wav"):
+		ga_queue.append({"kind": "global_audio", "url": w_url, "dest": DLC_AUDIO_DIR + "/win_global.wav"})
+	var f_url := str(global_audio_meta.get("finish_sfx_url", ""))
+	if f_url != "" and not FileAccess.file_exists(DLC_AUDIO_DIR + "/finish_global.wav"):
+		ga_queue.append({"kind": "global_audio", "url": f_url, "dest": DLC_AUDIO_DIR + "/finish_global.wav"})
+	var ks = global_audio_meta.get("kill_sfx_urls", [])
+	if ks is Array:
+		for i in ks.size():
+			var dest := "%s/kill_global_%d.wav" % [DLC_AUDIO_DIR, i]
+			if str(ks[i]) != "" and not FileAccess.file_exists(dest):
+				ga_queue.append({"kind": "global_audio", "url": str(ks[i]), "dest": dest})
+	if ga_queue.is_empty():
+		return
+	pending_stage_id = "__global__"
+	dl_queue = ga_queue
+	_next_download()
+
 func _next_download():
 	if dl_queue.is_empty():
-		downloaded_ids[pending_stage_id] = true
-		stage_downloaded.emit(pending_stage_id, true, "تم تحميل المرحلة والصوتيات بنجاح!")
+		if pending_stage_id == "__global__":
+			global_audio_ready.emit()
+		else:
+			downloaded_ids[pending_stage_id] = true
+			stage_downloaded.emit(pending_stage_id, true, "تم تحميل المرحلة والصوتيات بنجاح!")
 		return
 	var item: Dictionary = dl_queue[0]
 	var err := dl_req.request(item.url)

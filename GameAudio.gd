@@ -27,6 +27,8 @@ const EFFECTS = {
 var music := AudioStreamPlayer.new()
 var players := {}
 var dlc_kill_players: Array = []
+var dlc_win_player: AudioStreamPlayer = null
+var dlc_finish_player: AudioStreamPlayer = null
 var dlc_music_tracks: Dictionary = {} # name -> AudioStream
 var selected_music_name := "الأساسية (أم درمان)"
 var stage_music_override: AudioStream = null
@@ -70,6 +72,12 @@ func reload_dlc_audio():
 		if is_instance_valid(p):
 			p.queue_free()
 	dlc_kill_players.clear()
+	if is_instance_valid(dlc_win_player):
+		dlc_win_player.queue_free()
+		dlc_win_player = null
+	if is_instance_valid(dlc_finish_player):
+		dlc_finish_player.queue_free()
+		dlc_finish_player = null
 	dlc_music_tracks.clear()
 	dlc_music_tracks["الأساسية (أم درمان)"] = BACKGROUND
 
@@ -92,6 +100,20 @@ func reload_dlc_audio():
 					p.max_polyphony = 4
 					add_child(p)
 					dlc_kill_players.append(p)
+				elif fn.begins_with("win_"):
+					if stream is AudioStreamMP3:
+						stream.loop = false
+					dlc_win_player = AudioStreamPlayer.new()
+					dlc_win_player.stream = stream
+					dlc_win_player.volume_db = -5.0
+					add_child(dlc_win_player)
+				elif fn.begins_with("finish_"):
+					if stream is AudioStreamMP3:
+						stream.loop = false
+					dlc_finish_player = AudioStreamPlayer.new()
+					dlc_finish_player.stream = stream
+					dlc_finish_player.volume_db = -5.0
+					add_child(dlc_finish_player)
 				elif fn.begins_with("music_"):
 					if stream is AudioStreamWAV:
 						stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
@@ -162,6 +184,17 @@ func coin():
 	play_effect("coin")
 
 func finish(won: bool):
+	if muted:
+		return
+	if won:
+		if is_instance_valid(dlc_win_player):
+			dlc_win_player.play()
+			effect_started.emit("dlc_win")
+			return
+		elif is_instance_valid(dlc_finish_player):
+			dlc_finish_player.play()
+			effect_started.emit("dlc_finish")
+			return
 	play_effect("win" if won else "lost")
 
 func _exit_tree():

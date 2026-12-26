@@ -2,6 +2,7 @@ extends Node2D
 
 const ENEMY_TEX = preload("res://art/v2/enemies_v2.png")
 const SUDAN_TEX = preload("res://art/v2/enemies_sudan_v6.png")
+const VOL_SHADER = preload("res://v2/volumetric_3d.gdshader")
 const Palette = preload("res://v2/ThemePalette.gd")
 
 const COL_MAP = {
@@ -82,7 +83,20 @@ func setup(p_kind: String, p_pos: Vector2, p_range_px: float, p_hp := -1, p_stag
 	sprite.position = Vector2(0, -112.0 * base_scale)
 	sprite.scale = Vector2(base_scale, base_scale)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var mat := ShaderMaterial.new()
+	mat.shader = VOL_SHADER
+	mat.set_shader_parameter("relief_strength", 0.92)
+	mat.set_shader_parameter("rim_strength", 0.42)
+	mat.set_shader_parameter("skin_soften", 0.0)
+	sprite.material = mat
 	add_child(sprite)
+
+func set_lighting(light_dir: Vector2, light_col: Color, shadow_col: Color):
+	if is_instance_valid(sprite) and sprite.material is ShaderMaterial:
+		var m := sprite.material as ShaderMaterial
+		m.set_shader_parameter("light_dir", light_dir)
+		m.set_shader_parameter("light_color", light_col)
+		m.set_shader_parameter("shadow_tint", shadow_col)
 
 func get_hurt_rect() -> Rect2:
 	match kind:
