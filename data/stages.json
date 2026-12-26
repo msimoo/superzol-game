@@ -1,0 +1,324 @@
+[
+  {
+    "id": 1,
+    "world": 0,
+    "world_name": "ضفاف النيل",
+    "name": "مراكب النيل",
+    "subtitle": "اعبر المراكب وتفادَ تماسيح النيل المتربّصة",
+    "theme": "nile",
+    "weather": "sunny",
+    "end": 110,
+    "checkpoints": [56],
+    "gaps": [[16, 19], [36, 42], [65, 72], [86, 90]],
+    "platforms": [
+      {"kind": "ledge", "x": 27, "y": 1.8, "w": 4},
+      {"kind": "raft", "x": 39, "y": 0.2, "w": 3.2, "range": 2.2, "speed": 1.6},
+      {"kind": "ledge", "x": 49, "y": 2.2, "w": 4},
+      {"kind": "ledge", "x": 54, "y": 3.8, "w": 3.5},
+      {"kind": "spring", "x": 63.5, "y": 0},
+      {"kind": "ledge", "x": 68.5, "y": 3.2, "w": 4.2},
+      {"kind": "break", "x": 88, "y": 0.2, "w": 3.4},
+      {"kind": "ledge", "x": 96, "y": 2.0, "w": 4}
+    ],
+    "enemies": [
+      {"kind": "croc", "x": 23, "range": 3.0},
+      {"kind": "bandit", "x": 47, "range": 3.0},
+      {"kind": "archer", "x": 77, "range": 1.5},
+      {"kind": "croc", "x": 96, "range": 3.5}
+    ],
+    "coins": [
+      [6,1.2],[8,1.2],[10,1.2],[17.5,2.4],[27,3.0],[28.5,3.0],
+      [39,1.8],[49,3.4],[54,5.0],[63.5,2.2],[68.5,4.4],[70,4.4],
+      [81,1.4],[88,2.0],[96,3.2],[102,1.4],[104,1.4]
+    ],
+    "relic": [54, 5.2],
+    "boss_arena": null
+  },
+  {
+    "id": 2,
+    "world": 0,
+    "world_name": "شوارع أم درمان",
+    "name": "جولة أم درمان النهارية",
+    "subtitle": "من بريد أم درمان والمستشفى التعليمي حتى اليقين!",
+    "theme": "omdurman_day",
+    "weather": "sunny",
+    "end": 128,
+    "checkpoints": [64],
+    "gaps": [[22, 26], [50, 56], [82, 88], [106, 112]],
+    "platforms": [
+      {"kind": "ledge", "x": 14, "y": 1.6, "w": 5.0},
+      {"kind": "ledge", "x": 19, "y": 3.2, "w": 4.5},
+      {"kind": "raft", "x": 24, "y": 0.6, "w": 3.2, "range": 1.8, "speed": 1.9},
+      {"kind": "ledge", "x": 36, "y": 2.0, "w": 5.5},
+      {"kind": "ledge", "x": 44, "y": 3.6, "w": 4.5},
+      {"kind": "spring", "x": 49, "y": 0},
+      {"kind": "ledge", "x": 53, "y": 3.4, "w": 4.2},
+      {"kind": "ledge", "x": 72, "y": 1.8, "w": 5.0},
+      {"kind": "ledge", "x": 78, "y": 3.4, "w": 4.2},
+      {"kind": "break", "x": 85, "y": 1.2, "w": 3.4},
+      {"kind": "ledge", "x": 96, "y": 2.4, "w": 5.0},
+      {"kind": "raft", "x": 109, "y": 0.8, "w": 3.2, "range": 2.0, "speed": 2.0}
+    ],
+    "enemies": [
+      {"kind": "bandit", "x": 14, "range": 2.5},
+      {"kind": "camel_rider", "x": 33, "range": 4.5},
+      {"kind": "archer", "x": 44, "range": 1.2},
+      {"kind": "shield", "x": 68, "range": 2.5},
+      {"kind": "falcon", "x": 90, "range": 4.0},
+      {"kind": "camel_rider", "x": 118, "range": 4.0}
+    ],
+    "coins": [
+      [8,1.2],[14,2.8],[19,4.4],[24,2.2],[36,3.2],[44,4.8],
+      [53,4.6],[66,1.4],[72,3.0],[78,4.6],[85,2.6],[96,3.6],
+      [109,2.4],[116,1.4],[121,1.4],[123,2.2]
+    ],
+    "relic": [78, 5.0],
+    "boss_arena": null
+  },
+  {
+    "id": 3,
+    "world": 1,
+    "world_name": "أهرامات مروي",
+    "name": "صحراء العقارب • مروي",
+    "subtitle": "تسلّق مدرجات الأهرامات وتحدّ عقارب وهجّاني الصحراء",
+    "theme": "meroe",
+    "weather": "sunset",
+    "end": 132,
+    "checkpoints": [66],
+    "gaps": [[16, 20], [31, 38], [56, 63], [80, 90], [104, 111]],
+    "platforms": [
+      {"kind": "break", "x": 18, "y": 0.2, "w": 3.0},
+      {"kind": "spikes", "x": 26, "y": 0},
+      {"kind": "ledge", "x": 34.5, "y": 1.8, "w": 3.8},
+      {"kind": "ledge", "x": 44, "y": 2.2, "w": 4.0},
+      {"kind": "ledge", "x": 50, "y": 3.8, "w": 3.6},
+      {"kind": "raft", "x": 59.5, "y": 0.4, "w": 3.2, "range": 2.2, "speed": 1.9},
+      {"kind": "spikes", "x": 73, "y": 0},
+      {"kind": "spring", "x": 78.5, "y": 0},
+      {"kind": "break", "x": 83.5, "y": 3.0, "w": 3.2},
+      {"kind": "break", "x": 87.5, "y": 2.0, "w": 3.2},
+      {"kind": "ledge", "x": 96, "y": 2.4, "w": 4.2},
+      {"kind": "raft", "x": 107.5, "y": 0.8, "w": 3.2, "range": 2.2, "speed": 2.1}
+    ],
+    "enemies": [
+      {"kind": "scorpion", "x": 11, "range": 2.5},
+      {"kind": "camel_rider", "x": 45, "range": 4.0},
+      {"kind": "archer", "x": 50, "range": 1.0},
+      {"kind": "scorpion", "x": 70, "range": 2.5},
+      {"kind": "falcon", "x": 96, "range": 3.5},
+      {"kind": "shield", "x": 118, "range": 3.0}
+    ],
+    "coins": [
+      [9,1.2],[18,1.8],[26,2.4],[34.5,3.2],[44,3.6],[50,5.2],
+      [59.5,2.0],[73,2.4],[78.5,2.5],[83.5,4.4],[87.5,3.4],
+      [96,3.8],[107.5,2.4],[116,1.5],[121,1.5],[124,2.2]
+    ],
+    "relic": [50, 5.4],
+    "boss_arena": null
+  },
+  {
+    "id": 4,
+    "world": 1,
+    "world_name": "أهرامات مروي",
+    "name": "حارس بوابة مروي",
+    "subtitle": "اجتز فخاخ المعبد وواجه قائد حرس مروي",
+    "theme": "meroe",
+    "weather": "dusk",
+    "end": 138,
+    "checkpoints": [58, 106],
+    "gaps": [[17, 23], [44, 52], [72, 80], [92, 99]],
+    "platforms": [
+      {"kind": "break", "x": 20, "y": 0.3, "w": 3.2},
+      {"kind": "spikes", "x": 32, "y": 0},
+      {"kind": "ledge", "x": 38, "y": 2.2, "w": 4.0},
+      {"kind": "spring", "x": 42.5, "y": 0},
+      {"kind": "ledge", "x": 48, "y": 3.4, "w": 4.0},
+      {"kind": "pendulum", "x": 65, "y": 6.2},
+      {"kind": "raft", "x": 76, "y": 0.6, "w": 3.2, "range": 2.5, "speed": 2.0},
+      {"kind": "spikes", "x": 86, "y": 0},
+      {"kind": "break", "x": 95.5, "y": 1.0, "w": 3.4},
+      {"kind": "ledge", "x": 115, "y": 2.2, "w": 3.5},
+      {"kind": "ledge", "x": 128, "y": 2.2, "w": 3.5}
+    ],
+    "enemies": [
+      {"kind": "scorpion", "x": 12, "range": 2.5},
+      {"kind": "archer", "x": 38, "range": 1.0},
+      {"kind": "shield", "x": 61, "range": 2.5},
+      {"kind": "falcon", "x": 85, "range": 3.5},
+      {"kind": "archer", "x": 102, "range": 1.5},
+      {"kind": "boss", "x": 122, "range": 8.0, "hp": 5}
+    ],
+    "coins": [
+      [8,1.2],[20,1.8],[32,2.4],[38,3.6],[48,4.8],[65,1.5],
+      [76,2.2],[86,2.4],[95.5,2.6],[115,3.5],[128,3.5],[121,4.2]
+    ],
+    "relic": [48, 5.2],
+    "boss_arena": {"left": 109, "right": 134, "title": "قائد حرس مروي"}
+  },
+  {
+    "id": 5,
+    "world": 2,
+    "world_name": "غابات السافانا",
+    "name": "قمم السافانا وصقورها",
+    "subtitle": "حلّق فوق أشجار التبلدي مع تيارات الرياح والينابيع",
+    "theme": "savanna",
+    "weather": "windy",
+    "end": 136,
+    "checkpoints": [68],
+    "gaps": [[21, 28], [46, 55], [78, 87], [102, 112]],
+    "platforms": [
+      {"kind": "wind", "x": 18, "y": 0, "w": 9, "dir": 1},
+      {"kind": "spring", "x": 20, "y": 0},
+      {"kind": "ledge", "x": 25.5, "y": 3.2, "w": 3.8},
+      {"kind": "ledge", "x": 35, "y": 2.2, "w": 4.0},
+      {"kind": "wind", "x": 44, "y": 0, "w": 11, "dir": 1},
+      {"kind": "spring", "x": 44.5, "y": 0},
+      {"kind": "ledge", "x": 50.5, "y": 3.8, "w": 4.2},
+      {"kind": "wind", "x": 62, "y": 0, "w": 8, "dir": -1},
+      {"kind": "raft", "x": 82.5, "y": 0.6, "w": 3.2, "range": 2.8, "speed": 2.1},
+      {"kind": "ledge", "x": 94, "y": 2.4, "w": 4.0},
+      {"kind": "spring", "x": 100.5, "y": 0},
+      {"kind": "ledge", "x": 106.5, "y": 3.6, "w": 4.2},
+      {"kind": "break", "x": 110.5, "y": 2.0, "w": 3.0}
+    ],
+    "enemies": [
+      {"kind": "falcon", "x": 13, "range": 3.2},
+      {"kind": "camel_rider", "x": 35, "range": 4.0},
+      {"kind": "falcon", "x": 59, "range": 3.5},
+      {"kind": "archer", "x": 74, "range": 1.5},
+      {"kind": "shield", "x": 94, "range": 2.5},
+      {"kind": "falcon", "x": 120, "range": 3.8}
+    ],
+    "coins": [
+      [10,1.4],[25.5,4.4],[35,3.6],[44.5,2.4],[50.5,5.0],[63,1.5],
+      [74,3.0],[82.5,2.2],[94,3.8],[100.5,2.4],[106.5,4.8],[118,1.5],[124,1.5]
+    ],
+    "relic": [50.5, 5.4],
+    "boss_arena": null
+  },
+  {
+    "id": 6,
+    "world": 2,
+    "world_name": "غابات السافانا",
+    "name": "حصن العاصفة",
+    "subtitle": "اخترق الحصن تحت المطر الغزير ووميض البرق",
+    "theme": "storm",
+    "weather": "storm",
+    "end": 144,
+    "checkpoints": [66, 112],
+    "gaps": [[14, 19], [30, 36], [52, 60], [74, 83], [94, 102]],
+    "platforms": [
+      {"kind": "break", "x": 16.5, "y": 0.4, "w": 3.0},
+      {"kind": "ledge", "x": 25, "y": 2.0, "w": 3.8},
+      {"kind": "ledge", "x": 33, "y": 1.8, "w": 3.4},
+      {"kind": "pendulum", "x": 45, "y": 6.2},
+      {"kind": "raft", "x": 56, "y": 0.6, "w": 3.2, "range": 2.4, "speed": 2.2},
+      {"kind": "wind", "x": 77, "y": 0, "w": 10, "dir": -1},
+      {"kind": "break", "x": 76.5, "y": 1.6, "w": 3.0},
+      {"kind": "break", "x": 80.5, "y": 2.6, "w": 3.0},
+      {"kind": "pendulum", "x": 88, "y": 6.2},
+      {"kind": "raft", "x": 98, "y": 1.2, "w": 3.2, "range": 2.2, "speed": 2.3},
+      {"kind": "spikes", "x": 106, "y": 0},
+      {"kind": "ledge", "x": 120, "y": 2.4, "w": 3.6},
+      {"kind": "ledge", "x": 134, "y": 2.4, "w": 3.6}
+    ],
+    "enemies": [
+      {"kind": "bandit", "x": 10, "range": 2.5},
+      {"kind": "archer", "x": 25, "range": 1.0},
+      {"kind": "shield", "x": 41, "range": 2.5},
+      {"kind": "archer", "x": 69, "range": 1.5},
+      {"kind": "falcon", "x": 90, "range": 3.5},
+      {"kind": "boss", "x": 127, "range": 8.5, "hp": 6}
+    ],
+    "coins": [
+      [8,1.2],[16.5,2.0],[25,3.4],[33,3.2],[45,1.8],[56,2.2],
+      [76.5,3.0],[80.5,4.0],[98,2.8],[106,2.4],[120,3.8],[134,3.8]
+    ],
+    "relic": [80.5, 4.8],
+    "boss_arena": {"left": 115, "right": 140, "title": "حارس العاصفة"}
+  },
+  {
+    "id": 7,
+    "world": 3,
+    "world_name": "ليالي أم درمان",
+    "name": "أضواء أم درمان • التهامي",
+    "subtitle": "مغامرة ليلية ساحرة بين أضواء مركز التهامي وفوانيس أم درمان",
+    "theme": "omdurman_night",
+    "weather": "lantern_night",
+    "end": 148,
+    "checkpoints": [74],
+    "gaps": [[16, 24], [38, 46], [62, 70], [88, 98], [114, 124]],
+    "platforms": [
+      {"kind": "raft", "x": 20, "y": 0.4, "w": 3.2, "range": 2.6, "speed": 2.0},
+      {"kind": "ledge", "x": 31, "y": 2.2, "w": 4.2},
+      {"kind": "raft", "x": 42, "y": 0.8, "w": 3.2, "range": 2.6, "speed": 2.2},
+      {"kind": "spikes", "x": 54, "y": 0},
+      {"kind": "spring", "x": 60.5, "y": 0},
+      {"kind": "break", "x": 66, "y": 3.0, "w": 3.8},
+      {"kind": "pendulum", "x": 81, "y": 6.2},
+      {"kind": "raft", "x": 91, "y": 0.6, "w": 3.0, "range": 2.0, "speed": 2.2},
+      {"kind": "raft", "x": 96, "y": 1.8, "w": 3.0, "range": 1.8, "speed": 2.4},
+      {"kind": "ledge", "x": 106, "y": 2.6, "w": 4.2},
+      {"kind": "break", "x": 117, "y": 1.0, "w": 3.0},
+      {"kind": "break", "x": 121.5, "y": 2.0, "w": 3.0}
+    ],
+    "enemies": [
+      {"kind": "croc", "x": 11, "range": 2.5},
+      {"kind": "archer", "x": 31, "range": 1.2},
+      {"kind": "shield", "x": 50, "range": 2.5},
+      {"kind": "falcon", "x": 78, "range": 3.5},
+      {"kind": "archer", "x": 106, "range": 1.2},
+      {"kind": "camel_rider", "x": 132, "range": 4.0},
+      {"kind": "shield", "x": 139, "range": 3.0}
+    ],
+    "coins": [
+      [9,1.2],[20,2.0],[31,3.6],[42,2.4],[54,2.4],[66,4.4],
+      [81,1.6],[91,2.2],[96,3.4],[106,4.0],[117,2.4],[121.5,3.4],[134,1.6]
+    ],
+    "relic": [106, 4.8],
+    "boss_arena": null
+  },
+  {
+    "id": 8,
+    "world": 3,
+    "world_name": "ليالي أم درمان",
+    "name": "قلعة الملوك • أم درمان",
+    "subtitle": "المواجهة الكبرى النهائية ضد ملك القلعة",
+    "theme": "omdurman",
+    "weather": "lantern_night",
+    "end": 160,
+    "checkpoints": [76, 124],
+    "gaps": [[15, 22], [35, 42], [58, 68], [86, 95], [108, 117]],
+    "platforms": [
+      {"kind": "raft", "x": 18.5, "y": 0.4, "w": 3.2, "range": 2.4, "speed": 2.2},
+      {"kind": "break", "x": 38.5, "y": 1.2, "w": 3.4},
+      {"kind": "ledge", "x": 49, "y": 2.4, "w": 4.0},
+      {"kind": "pendulum", "x": 54, "y": 6.2},
+      {"kind": "wind", "x": 63, "y": 0, "w": 11, "dir": 1},
+      {"kind": "break", "x": 61, "y": 1.4, "w": 3.0},
+      {"kind": "break", "x": 65.5, "y": 2.6, "w": 3.0},
+      {"kind": "spikes", "x": 81, "y": 0},
+      {"kind": "raft", "x": 90.5, "y": 1.0, "w": 3.2, "range": 2.6, "speed": 2.4},
+      {"kind": "pendulum", "x": 102, "y": 6.2},
+      {"kind": "break", "x": 111, "y": 1.4, "w": 3.0},
+      {"kind": "raft", "x": 115, "y": 2.0, "w": 3.0, "range": 1.5, "speed": 2.4},
+      {"kind": "ledge", "x": 133, "y": 2.4, "w": 3.8},
+      {"kind": "ledge", "x": 149, "y": 2.4, "w": 3.8}
+    ],
+    "enemies": [
+      {"kind": "scorpion", "x": 10, "range": 2.5},
+      {"kind": "archer", "x": 28, "range": 1.5},
+      {"kind": "shield", "x": 49, "range": 2.0},
+      {"kind": "falcon", "x": 72, "range": 3.5},
+      {"kind": "archer", "x": 99, "range": 1.5},
+      {"kind": "camel_rider", "x": 120, "range": 3.5},
+      {"kind": "king", "x": 141, "range": 9.5, "hp": 8}
+    ],
+    "coins": [
+      [8,1.2],[18.5,2.0],[38.5,2.6],[49,3.8],[61,2.8],[65.5,4.0],
+      [81,2.4],[90.5,2.6],[111,2.8],[115,3.6],[133,3.8],[149,3.8],[141,4.5]
+    ],
+    "relic": [49, 4.8],
+    "boss_arena": {"left": 127, "right": 155, "title": "ملك القلعة"}
+  }
+]
